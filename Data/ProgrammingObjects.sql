@@ -2,25 +2,53 @@
 
 go 
 
-create or alter procedure procScheduleGame
+-- create or alter procedure procScheduleGame
+-- (
+--     -- @ Symbol to differentiate between a parameter and a column name.
+--     @homeTeamID int,
+--     @awayTeamID int,
+--     @gameDate date,
+--     @gameStartTime time,
+--     @stadiumID int,
+--     @gameID int output
+-- )
+-- as
+-- begin
+
+--     insert into Game(homeTeamID, awayTeamID, gameDate, gameTime, stadiumID)
+--     values(@homeTeamID, @awayTeamID, @gameDate, @gameStartTime, @stadiumID);
+   
+--     set @gameID = SCOPE_IDENTITY();
+
+-- end;
+
+
+-- Create procedure for Update GameScores and ensure it works for tuesday 
+create or alter procedure procUpdateGameScores
 (
     -- @ Symbol to differentiate between a parameter and a column name.
-    @homeTeamID int,
-    @awayTeamID int,
-    @gameDate date,
-    @gameStartTime time,
-    @stadiumID int,
-    @gameID int output
+    @homeScore int,
+    @awayScore int,
+    @gameID int
 )
 as
 begin
 
-    insert into Game(homeTeamID, awayTeamID, gameDate, gameTime, stadiumID)
-    values(@homeTeamID, @awayTeamID, @gameDate, @gameStartTime, @stadiumID);
-   
-    set @gameID = SCOPE_IDENTITY();
+    update Game
+    set HomeScore = @homeScore,
+        AwayScore = @awayScore
+    where GameID = @gameID;
+
+    print 'Game scores updated successfully';
 
 end;
+
+exec procUpdateGameScores
+    @homeScore = 35,
+    @awayScore = 21,
+    @gameID = 1;
+
+
 
 /*
 declare @gameID int;
