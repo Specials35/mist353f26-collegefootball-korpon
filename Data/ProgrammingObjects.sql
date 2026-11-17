@@ -24,29 +24,29 @@ go
 
 
 -- Create procedure for Update GameScores and ensure it works for tuesday 
-create or alter procedure procUpdateGameScores
-(
-    -- @ Symbol to differentiate between a parameter and a column name.
-    @homeScore int,
-    @awayScore int,
-    @gameID int
-)
-as
-begin
+-- create or alter procedure procUpdateGameScores
+-- (
+--     -- @ Symbol to differentiate between a parameter and a column name.
+--     @homeScore int,
+--     @awayScore int,
+--     @gameID int
+-- )
+-- as
+-- begin
 
-    update Game
-    set HomeScore = @homeScore,
-        AwayScore = @awayScore
-    where GameID = @gameID;
+--     update Game
+--     set HomeScore = @homeScore,
+--         AwayScore = @awayScore
+--     where GameID = @gameID;
 
-    print 'Game scores updated successfully';
+--     print 'Game scores updated successfully';
 
-end;
+-- end;
 
-exec procUpdateGameScores
-    @homeScore = 35,
-    @awayScore = 21,
-    @gameID = 1;
+-- exec procUpdateGameScores
+--     @homeScore = 35,
+--     @awayScore = 21,
+--     @gameID = 1;
 
 
 
@@ -60,17 +60,17 @@ print @gameID;
 -- go
 
 -- -- Optionality for user input.
--- create or alter procedure procGetAllTeamsByConference
--- (
---     @ConferenceName nvarchar(50) = null
--- )
--- as
--- begin 
---     select UniversityName, TeamName
---     from Conference C inner join Team T 
---     on T.ConferenceID = C.ConferenceID
---     --where c.ConferenceName = @ConferenceName;
---     where ConferenceName = @ConferenceName;
---     end;
-   -- execute procGetAllTeamsByConference @ConferenceName = 'Big 12';
-   -- execute procGetAllTeamsByConference
+create or alter procedure procGetAllTeamsByConference
+(
+    @ConferenceName nvarchar(50) = null
+)
+as
+begin 
+    select UniversityName, TeamName
+    from Conference C inner join Team T 
+    on T.ConferenceID = C.ConferenceID
+    --where c.ConferenceName = @ConferenceName;
+    where ConferenceName = @ConferenceName;
+    end;
+   execute procGetAllTeamsByConference @ConferenceName = 'Big 12';
+   execute procGetAllTeamsByConference
