@@ -66,11 +66,28 @@ create or alter procedure procGetAllTeamsByConference
 )
 as
 begin 
-    select UniversityName, TeamName
+    select ConferenceName, UniversityName, TeamName
     from Conference C inner join Team T 
     on T.ConferenceID = C.ConferenceID
     --where c.ConferenceName = @ConferenceName;
-    where ConferenceName = @ConferenceName;
+    where ConferenceName = ISNULL(@ConferenceName, ConferenceName);
     end;
-   execute procGetAllTeamsByConference @ConferenceName = 'Big 12';
-   execute procGetAllTeamsByConference
+
+
+--    execute procGetAllTeamsByConference @ConferenceName = 'Big 12';
+--    execute procGetAllTeamsByConference
+
+
+SELECT COLUMN_NAME, TABLE_NAME
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME IN ('Conference', 'Team');
+
+
+SELECT TABLE_NAME, COLUMN_NAME
+FROM INFORMATION_SCHEMA.COLUMNS
+ORDER BY TABLE_NAME, ORDINAL_POSITION;
+
+SELECT DB_NAME() AS CurrentDatabase;
+
+SELECT name
+FROM sys.tables;
