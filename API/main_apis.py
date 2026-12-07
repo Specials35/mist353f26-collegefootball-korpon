@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from get_all_teams_by_conference import get_all_teams_by_conference
 from register_user import register_user
 from authenticate_user import authenticate_user
@@ -12,15 +13,19 @@ from get_team_schedule import get_team_schedule
 
 app = FastAPI()
 
-@app.get("/get_all_teams_by_conference")
-def get_teams_by_conference(conference: str = None):
-    return get_all_teams_by_conference(conference)
+# CORS: Cross-Origin Resource Sharing (CORS)
+# Allows the frontend (Vite dev server) to make requests to the backend (FastAPI server)
 
-@app.post("/schedule_game")
-def schedule_game(home_team_id:int, away_team_id:int, game_date:str, game_start_time:str, stadium_id:int):
-    return schedule_game(home_team_id, away_team_id, game_date, game_start_time, stadium_id)
-# run uvicorn main_api:app
-# should show a website with a message "Hello, World!" at http://localhost
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # the Vite dev server
+    allow_methods=["*"],                      # allow GET, POST operations
+    allow_headers=["*"],
+)
+
+@app.get("/get_all_teams_by_conference")
+def get_teams_by_conference_endpoint(conference:str = None):
+    return get_all_teams_by_conference(conference)
 
 @app.post("/register_user")
 def register_user_endpoint(first_name:str, last_name:str, app_user_email:str, app_user_password:str, app_user_role:str = "User"):
@@ -41,6 +46,10 @@ def remove_team_from_favorites_endpoint(app_user_id:int, team_id:int):
 @app.get("/get_favorite_teams")
 def get_favorites_for_user_endpoint(app_user_id:int):
     return get_favorite_teams(app_user_id)
+
+@app.post("/schedule_game")
+def schedule_game_endpoint(home_team_id:int, away_team_id:int, game_date:str, game_start_time:str, stadium_id:int):
+    return schedule_game(home_team_id, away_team_id, game_date, game_start_time, stadium_id)
 
 @app.post("/update_game_scores")
 def update_game_scores_endpoint(game_id:int, home_team_score:int, away_team_score:int):

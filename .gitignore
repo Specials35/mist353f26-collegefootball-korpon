@@ -1,6 +1,8 @@
 # Specific files
 /Data/SQLExperiments.sql
 /Data/PopulatingTables/load_teams.py
+/Data/PopulatingTables
+/UI/UISkills
 
 
 # Byte-compiled / optimized / DLL files

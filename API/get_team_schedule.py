@@ -23,12 +23,14 @@ def get_team_schedule(team_id:int, season_year:int = None, home_away:str = None)
             "GameDate": each_game["GameDate"],
             "GameTime": each_game["GameTime"],
             "HomeAway": each_game["HomeAway"],
+            #"OpponentTeamID": each_game["OpponentTeamID"],
             "OpponentUniversity": each_game["OpponentUniversity"],
             "OpponentTeam": each_game["OpponentTeam"],
             "StadiumName": each_game["StadiumName"],
             "StadiumCity": each_game["StadiumCity"],
             "StadiumState": each_game["StadiumState"],
             "TeamScore": each_game["TeamScore"],
-            "OpponentScore": each_game["OpponentScore"]
+            "OpponentScore": each_game["OpponentScore"],
+            #"WeeklyGamesOfInterestID": each_game["WeeklyGamesOfInterestID"]
         })
     return game_list
