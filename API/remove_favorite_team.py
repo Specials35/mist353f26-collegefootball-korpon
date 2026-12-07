@@ -1,17 +1,19 @@
-import pymssql
 from get_db_connection import get_db_connection
-def remove_favorite_team(app_user_id:int, team_id:int):
-    connection = get_db_connection()
-    cursor = connection.cursor(as_dict=True)
 
+
+def remove_favorite_team(app_user_id: int, team_id: int):
+    connection = get_db_connection()
+    cursor = connection.cursor()
     try:
-        #Remove the team from the user's favorites
-        cursor.execute("execute procRemoveFavoriteTeam @appUserID = %s, @teamID = %s", (app_user_id, team_id))
-        #Save the changes
+        cursor.execute(
+            "delete from AppUserTeam where AppUserID = %s and TeamID = %s",
+            (app_user_id, team_id),
+        )
         connection.commit()
+        return {"AppUserID": app_user_id, "TeamID": team_id}
+    except Exception:
+        connection.rollback()
+        raise
     finally:
-        #Close the cursor and connection (runs even if the procedure raises an error)
         cursor.close()
         connection.close()
-
-    return {"AppUserID": app_user_id, "TeamID": team_id}

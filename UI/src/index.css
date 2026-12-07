@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'DM Sans', Arial, sans-serif;
+  color: #17261f;
+  background: #f4f3ed;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #17261f;
+  --muted: #747d75;
+  --paper: #f4f3ed;
+  --white: #fffefa;
+  --line: #dedfd5;
+  --green: #c9ed69;
+  --deep-green: #1f3b2e;
+  --mono: 'DM Mono', monospace;
+  --display: 'Oswald', Impact, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* { box-sizing: border-box; }
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+button, input, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #7f9b38; outline-offset: 3px; }
+::selection { color: var(--ink); background: var(--green); }

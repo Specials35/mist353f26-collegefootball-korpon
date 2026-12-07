@@ -1,24 +1,26 @@
-import pymssql
 from get_db_connection import get_db_connection
-def register_user(first_name:str, last_name:str, app_user_email:str, app_user_password:str, app_user_role:str = "User"):
+
+
+def register_user(first_name: str, last_name: str, app_user_email: str,
+                  app_user_password: str, app_user_role: str = "User"):
+    role = (app_user_role or "User").strip().title()
+    if role not in ("User", "Admin"):
+        raise ValueError("Account type must be User or Admin.")
     connection = get_db_connection()
     cursor = connection.cursor(as_dict=True)
-
     try:
-        #Register the user; the new AppUserID comes back through the output parameter
-        cursor.execute("""
-            declare @appUserID int;
-            execute procRegisterUser @firstName = %s, @lastName = %s, @appUserEmail = %s,
-                @appUserPassword = %s, @appUserRole = %s, @appUserID = @appUserID output;
-            select @appUserID as AppUserID;
-            """, (first_name, last_name, app_user_email, app_user_password, app_user_role))
-        result = cursor.fetchone() #single row returned
-
-        #Save the changes
+        cursor.execute(
+            """insert into AppUser (FirstName, LastName, AppUserEmail, AppUserPassword, AppUserRole)
+               values (%s, %s, %s, %s, %s);
+               select cast(scope_identity() as int) as AppUserID;""",
+            (first_name.strip(), last_name.strip(), app_user_email.strip(), app_user_password, role),
+        )
+        row = cursor.fetchone()
         connection.commit()
+        return {"AppUserID": row["AppUserID"]}
+    except Exception:
+        connection.rollback()
+        raise
     finally:
-        #Close the cursor and connection (runs even if the procedure raises an error)
         cursor.close()
         connection.close()
-
-    return {"AppUserID": result["AppUserID"]}

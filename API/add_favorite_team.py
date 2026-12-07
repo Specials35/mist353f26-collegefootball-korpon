@@ -1,18 +1,20 @@
-import pymssql
 from get_db_connection import get_db_connection
-def add_favorite_team(app_user_id:int, team_id:int):
+
+
+def add_favorite_team(app_user_id: int, team_id: int):
     connection = get_db_connection()
-    cursor = connection.cursor(as_dict=True)
-
+    cursor = connection.cursor()
     try:
-        #Add the team to the user's favorites (no change if it's already a favorite)
-        cursor.execute("execute procAddFavoriteTeam @appUserID = %s, @teamID = %s", (app_user_id, team_id))
-
-        #Save the changes
+        cursor.execute(
+            """if not exists (select 1 from AppUserTeam where AppUserID = %s and TeamID = %s)
+               insert into AppUserTeam (AppUserID, TeamID) values (%s, %s)""",
+            (app_user_id, team_id, app_user_id, team_id),
+        )
         connection.commit()
+        return {"AppUserID": app_user_id, "TeamID": team_id}
+    except Exception:
+        connection.rollback()
+        raise
     finally:
-        #Close the cursor and connection (runs even if the procedure raises an error)
         cursor.close()
         connection.close()
-
-    return {"AppUserID": app_user_id, "TeamID": team_id}

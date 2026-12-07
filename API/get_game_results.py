@@ -1,36 +1,28 @@
-import pymssql
 from get_db_connection import get_db_connection
-def get_game_results(team_id:int):
+
+
+def get_game_results(team_id: int):
     connection = get_db_connection()
     cursor = connection.cursor(as_dict=True)
-
     try:
-        #Fetch one game (the procedure raises an error if the game does not exist)
-        cursor.execute("execute procGetGameResults @teamID = %s",
-            (team_id, ))
-        games = cursor.fetchall() #all games for team returned
+        cursor.execute(
+            """select G.GameID, G.GameDate, G.GameTime,
+                      HT.UniversityName as HomeUniversity, HT.TeamName as HomeTeam, G.HomeScore,
+                      AT.UniversityName as AwayUniversity, AT.TeamName as AwayTeam, G.AwayScore,
+                      coalesce(WT.TeamName, 'Tie') as Winner,
+                      abs(G.HomeScore - G.AwayScore) as WinningMargin,
+                      S.StadiumName, S.StadiumCity, S.StadiumState
+               from Game G
+               inner join Team HT on G.HomeTeamID = HT.TeamID
+               inner join Team AT on G.AwayTeamID = AT.TeamID
+               inner join Stadium S on G.StadiumID = S.StadiumID
+               left join Team WT on G.WinnerTeamID = WT.TeamID
+               where G.HomeScore is not null and G.AwayScore is not null
+                 and (G.HomeTeamID = %s or G.AwayTeamID = %s)
+               order by G.GameDate desc, G.GameTime desc""",
+            (team_id, team_id),
+        )
+        return cursor.fetchall()
     finally:
-        #Close the cursor and connection (runs even if the procedure raises an error)
         cursor.close()
         connection.close()
-
-    game_list = []
-    for each_game in games:
-        game_list.append(
-        {
-            "GameID": each_game["GameID"],
-            "GameDate": each_game["GameDate"],
-            "GameTime": each_game["GameTime"],
-            "HomeUniversity": each_game["HomeUniversity"],
-            "HomeTeam": each_game["HomeTeam"],
-            "HomeScore": each_game["HomeScore"],
-            "AwayUniversity": each_game["AwayUniversity"],
-            "AwayTeam": each_game["AwayTeam"],
-            "AwayScore": each_game["AwayScore"],
-            "Winner": each_game["Winner"],
-            "WinningMargin": each_game["WinningMargin"],
-            "StadiumName": each_game["StadiumName"],
-            "StadiumCity": each_game["StadiumCity"],
-            "StadiumState": each_game["StadiumState"]
-        })
-    return game_list
