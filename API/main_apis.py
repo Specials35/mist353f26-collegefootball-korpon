@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from get_all_teams_by_conference import get_all_teams_by_conference
 from register_user import register_user
 from authenticate_user import authenticate_user
@@ -62,3 +64,8 @@ def get_game_results_endpoint(team_id:int):
 @app.get("/get_team_schedule")
 def get_schedule_for_team_endpoint(team_id:int):
     return get_team_schedule(team_id)
+
+# Serve the production Vite build from the same origin as the API.
+ui_dist = Path(__file__).resolve().parents[1] / "UI" / "dist"
+if ui_dist.is_dir():
+    app.mount("/", StaticFiles(directory=ui_dist, html=True), name="ui")
