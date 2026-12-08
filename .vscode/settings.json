@@ -1,0 +1,4 @@
+{
+    "appService.defaultWebAppToDeploy": "/subscriptions/bcceeb4a-b126-496c-983b-51c966a2b589/resourceGroups/MIST353F26KorponResourceGroup/providers/Microsoft.Web/sites/IndividualRG",
+    "appService.deploySubpath": "."
+}
